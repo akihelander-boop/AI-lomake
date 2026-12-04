@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Esitiedot ennen ensimmäistä tapaamista</title>
+<meta name="robots" content="noindex">
+<style>
+  :root {
+    --ink: #1c2530;
+    --muted: #5d6875;
+    --line: #d7dde3;
+    --bg: #f4f1ea;
+    --card: #ffffff;
+    --accent: #0f5c4f;
+    --accent-soft: #e3efec;
+    --warn-bg: #fbf1dc;
+    --warn-line: #e2c27a;
+    --error: #a3271f;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 17px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 40px 20px 80px; }
+  header h1 { font-size: 30px; line-height: 1.2; margin: 0 0 10px; letter-spacing: -0.01em; }
+  header p { margin: 0 0 8px; color: var(--muted); }
+  .note {
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-line);
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin: 22px 0 6px;
+    font-size: 15.5px;
+  }
+  .progress { height: 6px; background: var(--line); border-radius: 3px; margin: 26px 0 8px; overflow: hidden; }
+  .progress span { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s ease; }
+  .progress-label { font-size: 14px; color: var(--muted); margin-bottom: 18px; }
+  h2 {
+    font-size: 14px; text-transform: uppercase; letter-spacing: .08em;
+    color: var(--accent); margin: 38px 0 12px;
+  }
+  fieldset, .field {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 20px 20px 18px;
+    margin: 0 0 14px;
+    min-width: 0;
+  }
+  legend, .q {
+    font-weight: 650; font-size: 17.5px; padding: 0; margin-bottom: 4px; float: left; width: 100%;
+  }
+  legend + *, .q + * { clear: both; }
+  .num {
+    display: inline-block; min-width: 26px; height: 26px; line-height: 26px; text-align: center;
+    background: var(--accent-soft); color: var(--accent); border-radius: 13px;
+    font-size: 14px; font-weight: 700; margin-right: 8px; padding: 0 7px;
+  }
+  .hint { color: var(--muted); font-size: 15px; margin: 2px 0 12px; }
+  label.opt {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 10px 12px; margin: 6px 0; border: 1px solid var(--line); border-radius: 9px;
+    cursor: pointer; background: #fff;
+  }
+  label.opt:hover { border-color: var(--accent); }
+  label.opt input { margin-top: 4px; accent-color: var(--accent); width: 18px; height: 18px; flex: none; }
+  label.opt:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+  label.sub { display: block; font-size: 15px; font-weight: 600; margin: 14px 0 6px; }
+  input[type=text], input[type=email], textarea {
+    width: 100%; font: inherit; color: inherit;
+    padding: 11px 12px; border: 1px solid #b9c2cb; border-radius: 9px; background: #fff;
+  }
+  textarea { min-height: 120px; resize: vertical; }
+  input:focus-visible, textarea:focus-visible, button:focus-visible {
+    outline: 3px solid rgba(15, 92, 79, .35); outline-offset: 1px; border-color: var(--accent);
+  }
+  .detail { margin: -2px 0 10px 12px; }
+  .cond { margin-top: 14px; padding: 14px 14px 6px; border-left: 3px solid var(--accent); background: #f7faf9; border-radius: 0 9px 9px 0; }
+  [hidden] { display: none !important; }
+  .req { color: var(--error); font-weight: 700; }
+  .err { color: var(--error); font-size: 14.5px; margin-top: 8px; }
+  .invalid { border-color: var(--error) !important; }
+  .actions { margin-top: 28px; }
+  button {
+    font: inherit; font-weight: 650; color: #fff; background: var(--accent);
+    border: 0; border-radius: 10px; padding: 14px 26px; cursor: pointer;
+  }
+  button:hover { background: #0b4a40; }
+  button[disabled] { opacity: .6; cursor: default; }
+  .privacy { font-size: 14.5px; color: var(--muted); margin-top: 16px; }
+  .done { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 28px 24px; }
+  .done h2 { margin-top: 0; }
+  pre { white-space: pre-wrap; word-break: break-word; background: #f3f5f6; padding: 14px; border-radius: 9px; font-size: 14px; }
+  @media (max-width: 520px) { header h1 { font-size: 25px; } body { font-size: 16px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>Esitiedot ennen ensimmäistä tapaamista</h1>
+    <p>Seitsemän kysymystä, noin viisi minuuttia. Vastausten avulla ensimmäinen tapaaminen käytetään tekemiseen eikä selvittelyyn.</p>
+    <p>Jos et tiedä jotain, valitse ”En tiedä”. Se on hyvä vastaus: selvitän asian silloin itse etukäteen.</p>
+    <div class="note"><strong>Älä kirjoita salasanoja tai käyttäjätunnuksia tähän lomakkeeseen.</strong></div>
+  </header>
+
+  <div class="progress" aria-hidden="true"><span id="bar"></span></div>
+  <div class="progress-label" id="barLabel">0 / 7 kysymystä vastattu</div>
+
+  <form id="form" novalidate>
+
+    <h2>Yhteystiedot</h2>
+    <div class="field">
+      <label class="sub" for="company" style="margin-top:0">Yritys <span class="req">*</span></label>
+      <input type="text" id="company" name="yritys" autocomplete="organization" required>
+      <label class="sub" for="person">Nimesi <span class="req">*</span></label>
+      <input type="text" id="person" name="vastaaja" autocomplete="name" required>
+    </div>
+
+    <h2>Ympäristö</h2>
+
+    <fieldset data-q="1">
+      <legend><span class="num">1</span>Oletteko Microsoftin vai Googlen ympäristössä? <span class="req">*</span></legend>
+      <p class="hint">Eli kumman palvelussa sähköpostinne ja tiedostonne ovat.</p>
+      <label class="opt"><input type="radio" name="q1_ymparisto" value="Microsoft 365" required>Microsoft 365 (Outlook, Teams, OneDrive)</label>
+      <label class="opt"><input type="radio" name="q1_ymparisto" value="Google Workspace">Google Workspace (Gmail, Drive, Meet)</label>
+      <label class="opt"><input type="radio" name="q1_ymparisto" value="Molemmissa">Molemmissa</label>
+      <label class="opt"><input type="radio" name="q1_ymparisto" value="Ei kummassakaan">Ei kummassakaan, sähköposti on muualla</label>
+      <label class="opt"><input type="radio" name="q1_ymparisto" value="En tiedä">En tiedä</label>
+    </fieldset>
+
+    <fieldset data-q="2">
+      <legend><span class="num">2</span>Kuka on tämän ympäristön pääkäyttäjä? <span class="req">*</span></legend>
+      <p class="hint">Nimi riittää. Pääkäyttäjä on henkilö, joka voi lisätä käyttäjiä ja muuttaa asetuksia.</p>
+      <input type="text" name="q2_paakayttaja" aria-label="Pääkäyttäjän nimi" required>
+    </fieldset>
+
+    <fieldset data-q="3">
+      <legend><span class="num">3</span>Mitä verkkotunnuksia teillä on? <span class="req">*</span></legend>
+      <p class="hint">Esimerkiksi yritys.fi ja yritys.com. Verkkotunnus on sähköpostiosoitteen @-merkin jälkeinen osa.</p>
+      <input type="text" name="q3_verkkotunnukset" aria-label="Verkkotunnukset" required>
+      <label class="sub" for="q3main">Mikä niistä on pääosoite?</label>
+      <input type="text" id="q3main" name="q3_paaosoite">
+      <label class="sub">Kuka pääsee muokkaamaan verkkotunnuksen asetuksia?</label>
+      <label class="opt"><input type="radio" name="q3_hallinta" value="Minä itse">Minä itse</label>
+      <label class="opt"><input type="radio" name="q3_hallinta" value="Joku meillä">Joku meillä</label>
+      <label class="opt"><input type="radio" name="q3_hallinta" value="Ulkopuolinen kumppani">Ulkopuolinen kumppani</label>
+      <label class="opt"><input type="radio" name="q3_hallinta" value="En tiedä">En tiedä</label>
+    </fieldset>
+
+    <h2>Tekoäly ja maksaminen</h2>
+
+    <fieldset data-q="4">
+      <legend><span class="num">4</span>Onko teillä jo maksullisia tekoälytilejä? <span class="req">*</span></legend>
+      <p class="hint">Voit valita useita. Kirjoita valinnan alle tilauksen nimi tai suunnilleen, paljonko siihen menee rahaa kuussa.</p>
+      <label class="opt"><input type="checkbox" name="q4_tilit" value="Claude" id="q4claude" data-key="claude">Claude</label>
+      <div class="detail" data-for="claude" hidden>
+        <input type="text" name="q4_claude_tilaus" aria-label="Claude: tilaus tai summa" placeholder="Tilaus tai summa, esimerkiksi Pro tai noin 20 € / kk">
+      </div>
+      <label class="opt"><input type="checkbox" name="q4_tilit" value="ChatGPT" data-key="chatgpt">ChatGPT</label>
+      <div class="detail" data-for="chatgpt" hidden>
+        <input type="text" name="q4_chatgpt_tilaus" aria-label="ChatGPT: tilaus tai summa" placeholder="Tilaus tai summa, esimerkiksi Pro tai noin 20 € / kk">
+      </div>
+      <label class="opt"><input type="checkbox" name="q4_tilit" value="Copilot" data-key="copilot">Microsoft Copilot</label>
+      <div class="detail" data-for="copilot" hidden>
+        <input type="text" name="q4_copilot_tilaus" aria-label="Copilot: tilaus tai summa" placeholder="Tilaus tai summa, esimerkiksi Pro tai noin 20 € / kk">
+      </div>
+      <label class="opt"><input type="checkbox" name="q4_tilit" value="Gemini" data-key="gemini">Google Gemini</label>
+      <div class="detail" data-for="gemini" hidden>
+        <input type="text" name="q4_gemini_tilaus" aria-label="Gemini: tilaus tai summa" placeholder="Tilaus tai summa, esimerkiksi Pro tai noin 20 € / kk">
+      </div>
+      <label class="opt"><input type="checkbox" name="q4_tilit" value="Muu" id="q4other">Muu</label>
+      <label class="opt"><input type="checkbox" name="q4_tilit" value="Ei maksullisia" id="q4none">Ei maksullisia tilejä</label>
+      <div id="q4otherBox" hidden>
+        <label class="sub" for="q4otherText">Mikä muu?</label>
+        <input type="text" id="q4otherText" name="q4_muu">
+        <label class="sub" for="q4otherAmount">Tilaus tai summa</label>
+        <input type="text" id="q4otherAmount" name="q4_muu_tilaus" placeholder="Esimerkiksi noin 20 € / kk">
+      </div>
+      <div class="cond" id="q4b" hidden>
+        <label class="sub" style="margin-top:0">Mistä Claude-tilaus on ostettu?</label>
+        <label class="opt"><input type="radio" name="q4b_claude_ostettu" value="Verkkosivulta">Clauden verkkosivulta</label>
+        <label class="opt"><input type="radio" name="q4b_claude_ostettu" value="iPhonen sovelluksesta">iPhonen sovelluksesta (App Store)</label>
+        <label class="opt"><input type="radio" name="q4b_claude_ostettu" value="Android-sovelluksesta">Android-sovelluksesta (Google Play)</label>
+        <label class="opt"><input type="radio" name="q4b_claude_ostettu" value="En tiedä">En tiedä</label>
+      </div>
+    </fieldset>
+
+    <fieldset data-q="5">
+      <legend><span class="num">5</span>Onko yrityksen maksukortti käytettävissä tapaamisessa? <span class="req">*</span></legend>
+      <p class="hint">Tilit avataan yrityksenne nimiin ja maksetaan yrityksenne kortilla. Alkuun päästään muutamalla kympillä.</p>
+      <label class="opt"><input type="radio" name="q5_kortti" value="Kyllä" required>Kyllä</label>
+      <label class="opt"><input type="radio" name="q5_kortti" value="Ei" id="q5no">Ei</label>
+      <div id="q5when" hidden>
+        <label class="sub" for="q5whenText">Milloin kortti on käytettävissä?</label>
+        <input type="text" id="q5whenText" name="q5_milloin">
+      </div>
+    </fieldset>
+
+    <h2>Tavoitteet</h2>
+
+    <fieldset data-q="6">
+      <legend><span class="num">6</span>Mikä työssänne vie liikaa aikaa tai ei toimi niin kuin pitäisi? <span class="req">*</span></legend>
+      <p class="hint">Kerro yksi tai kaksi asiaa omin sanoin. Esimerkiksi tarjousten tekeminen, sähköposteihin vastaaminen tai tietojen siirtäminen järjestelmästä toiseen.</p>
+      <textarea name="q6_ongelma" aria-label="Mikä vie liikaa aikaa" required></textarea>
+    </fieldset>
+
+    <fieldset data-q="7">
+      <legend><span class="num">7</span>Mitä muita järjestelmiä käytätte?</legend>
+      <p class="hint">Voit valita useita ja kirjoittaa järjestelmän nimen alle.</p>
+      <label class="opt"><input type="checkbox" name="q7_jarjestelmat" value="Asiakasrekisteri">Asiakasrekisteri (esimerkiksi HubSpot tai Pipedrive)</label>
+      <label class="opt"><input type="checkbox" name="q7_jarjestelmat" value="Kirjanpito-ohjelma">Kirjanpito-ohjelma (esimerkiksi Netvisor tai Procountor)</label>
+      <label class="opt"><input type="checkbox" name="q7_jarjestelmat" value="Verkkosivualusta">Verkkosivualusta (esimerkiksi WordPress)</label>
+      <label class="opt"><input type="checkbox" name="q7_jarjestelmat" value="Projektinhallinta">Projektinhallinta (esimerkiksi Trello tai Asana)</label>
+      <label class="sub" for="q8names">Järjestelmien nimet</label>
+      <input type="text" id="q8names" name="q7_nimet">
+      <label class="sub" for="q8plans">Onko suunnitteilla muutoksia? Kerro vapaasti, mitä olette miettineet.</label>
+      <textarea id="q8plans" name="q7_suunnitelmat" style="min-height:90px"></textarea>
+    </fieldset>
+
+    <div class="actions">
+      <div class="err" id="formErr" role="alert" hidden></div>
+      <button type="submit" id="send">Lähetä vastaukset</button>
+      <p class="privacy">Vastaukset näkee vain Aki Helander (AH Business Consulting Oy), ja niitä käytetään ainoastaan ensimmäisen tapaamisen valmisteluun. Vastaukset välitetään hänen sähköpostiinsa lomakkeen välityspalvelun kautta. Voit pyytää tietojesi poistamista milloin tahansa.</p>
+    </div>
+  </form>
+
+  <div class="done" id="done" hidden>
+    <h2>Kiitos, vastaukset on vastaanotettu</h2>
+    <p>Käyn ne läpi ennen tapaamista ja otan yhteyttä, jos jokin kaipaa tarkennusta.</p>
+    <p>– Aki</p>
+  </div>
+
+  <div class="done" id="preview" hidden>
+    <h2>Esikatselutila</h2>
+    <p>Lomaketta ei ole vielä kytketty vastausten vastaanottoon, joten mitään ei lähetetty. Alla on se, mitä lomake lähettäisi.</p>
+    <pre id="previewData"></pre>
+  </div>
+
+</div>
+
+<script>
+// Osoite, johon vastaukset lähetetään (POST, JSON). Tyhjänä lomake toimii esikatselutilassa.
+const FORM_ENDPOINT = "https://formsubmit.co/ajax/aki.helander@gmail.com";
+
+const form = document.getElementById("form");
+const $ = (id) => document.getElementById(id);
+
+function toggle() {
+  $("q4b").hidden = !$("q4claude").checked;
+  $("q4otherBox").hidden = !$("q4other").checked;
+  $("q5when").hidden = !$("q5no").checked;
+  form.querySelectorAll(".detail").forEach((d) => {
+    d.hidden = !form.querySelector('input[data-key="' + d.dataset.for + '"]').checked;
+  });
+}
+
+// "Ei maksullisia" sulkee muut valinnat pois ja päinvastoin.
+form.addEventListener("change", (e) => {
+  if (e.target.name === "q4_tilit") {
+    const boxes = form.querySelectorAll('input[name="q4_tilit"]');
+    if (e.target.id === "q4none" && e.target.checked) {
+      boxes.forEach((b) => { if (b.id !== "q4none") b.checked = false; });
+    } else if (e.target.checked) {
+      $("q4none").checked = false;
+    }
+  }
+  toggle();
+  progress();
+});
+form.addEventListener("input", progress);
+
+function answered(n) {
+  const fs = form.querySelector('fieldset[data-q="' + n + '"]');
+  const first = fs.querySelector("input, textarea");
+  if (first.type === "radio" || first.type === "checkbox") {
+    return fs.querySelector('input[name="' + first.name + '"]:checked') !== null;
+  }
+  return first.value.trim() !== "";
+}
+
+function progress() {
+  let done = 0;
+  for (let n = 1; n <= 7; n++) if (answered(n)) done++;
+  $("bar").style.width = (done / 7 * 100) + "%";
+  $("barLabel").textContent = done + " / 7 kysymystä vastattu";
+}
+
+function validate() {
+  let firstBad = null;
+  form.querySelectorAll(".invalid").forEach((el) => el.classList.remove("invalid"));
+  const mark = (el) => { el.classList.add("invalid"); if (!firstBad) firstBad = el; };
+
+  ["company", "person"].forEach((id) => {
+    const el = $(id);
+    if (!el.value.trim() || (el.type === "email" && !el.checkValidity())) mark(el);
+  });
+  [1, 2, 3, 4, 5, 6].forEach((n) => {
+    if (!answered(n)) mark(form.querySelector('fieldset[data-q="' + n + '"]'));
+  });
+  return firstBad;
+}
+
+function collect() {
+  const data = {};
+  new FormData(form).forEach((value, key) => {
+    if (typeof value === "string") value = value.trim();
+    if (value === "") return;
+    if (key in data) data[key] = [].concat(data[key], value);
+    else data[key] = value;
+  });
+  if (!$("q4claude").checked) delete data.q4b_claude_ostettu;
+  if (!$("q4other").checked) { delete data.q4_muu; delete data.q4_muu_tilaus; }
+  form.querySelectorAll("input[data-key]").forEach((c) => {
+    if (!c.checked) delete data["q4_" + c.dataset.key + "_tilaus"];
+  });
+  if (!$("q5no").checked) delete data.q5_milloin;
+  Object.keys(data).forEach((k) => { if (Array.isArray(data[k])) data[k] = data[k].join(", "); });
+  data.lahetetty = new Date().toISOString();
+  // Sähköpostin otsikko ja ulkoasu lomakkeen välityspalvelulle.
+  data._subject = "Esitiedot: " + (data.yritys || "");
+  data._template = "table";
+  return data;
+}
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const err = $("formErr");
+  err.hidden = true;
+  const bad = validate();
+  if (bad) {
+    err.textContent = "Tähdellä merkityistä kohdista puuttuu vielä vastaus.";
+    err.hidden = false;
+    bad.scrollIntoView({ behavior: "smooth", block: "center" });
+    return;
+  }
+  const data = collect();
+  if (!FORM_ENDPOINT) {
+    $("previewData").textContent = JSON.stringify(data, null, 2);
+    form.hidden = true;
+    $("preview").hidden = false;
+    window.scrollTo({ top: 0 });
+    return;
+  }
+  const btn = $("send");
+  btn.disabled = true;
+  btn.textContent = "Lähetetään…";
+  try {
+    const res = await fetch(FORM_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify(data)
+    });
+    if (!res.ok) throw new Error(String(res.status));
+    form.hidden = true;
+    $("done").hidden = false;
+    window.scrollTo({ top: 0 });
+  } catch (x) {
+    err.textContent = "Lähetys ei onnistunut. Yritä hetken päästä uudelleen. Vastauksesi ovat yhä lomakkeessa.";
+    err.hidden = false;
+    btn.disabled = false;
+    btn.textContent = "Lähetä vastaukset";
+  }
+});
+
+toggle();
+progress();
+</script>
+</body>
+</html>
