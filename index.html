@@ -95,6 +95,12 @@
   .done { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 28px 24px; }
   .done h2 { margin-top: 0; }
   pre { white-space: pre-wrap; word-break: break-word; background: #f3f5f6; padding: 14px; border-radius: 9px; font-size: 14px; }
+  a.btn { display: inline-block; font-weight: 650; color: #fff; background: var(--accent); border-radius: 10px; padding: 12px 20px; text-decoration: none; margin: 0 8px 8px 0; }
+  a.btn:hover { background: #0b4a40; }
+  button.ghost { color: var(--accent); background: #fff; border: 1px solid var(--accent); padding: 11px 20px; }
+  button.ghost:hover { background: var(--accent-soft); }
+  #fallback { margin: 14px 0 18px; }
+  #copyArea { margin-top: 10px; min-height: 160px; font-size: 14px; }
   @media (max-width: 520px) { header h1 { font-size: 25px; } body { font-size: 16px; } }
 </style>
 </head>
@@ -224,6 +230,12 @@
 
     <div class="actions">
       <div class="err" id="formErr" role="alert" hidden></div>
+      <div class="cond" id="fallback" hidden>
+        <p style="margin:0 0 10px"><strong>Voit lähettää vastaukset myös sähköpostilla.</strong> Painike avaa valmiin viestin omaan sähköpostiohjelmaasi.</p>
+        <p style="margin:0"><a class="btn" id="mailLink" href="#">Avaa sähköpostiviesti</a><button type="button" class="ghost" id="copyBtn">Kopioi vastaukset</button></p>
+        <p class="hint" style="margin:8px 0">Jos viesti ei aukea, kopioi vastaukset ja lähetä ne osoitteeseen aki.helander@gmail.com.</p>
+        <textarea id="copyArea" aria-label="Vastaukset kopioitavaksi" readonly hidden></textarea>
+      </div>
       <button type="submit" id="send">Lähetä vastaukset</button>
       <p class="privacy">Vastaukset näkee vain Aki Helander (AH Business Consulting Oy), ja niitä käytetään ainoastaan ensimmäisen tapaamisen valmisteluun. Vastaukset välitetään hänen sähköpostiinsa lomakkeen välityspalvelun kautta. Voit pyytää tietojesi poistamista milloin tahansa.</p>
     </div>
@@ -245,7 +257,9 @@
 
 <script>
 // Osoite, johon vastaukset lähetetään (POST, JSON). Tyhjänä lomake toimii esikatselutilassa.
-const FORM_ENDPOINT = "https://formsubmit.co/ajax/aki.helander@gmail.com";
+const FORM_ENDPOINT = "https://submit-form.com/iN3Kt5CTY";
+// Varareitti: jos välitys ei toimi, vastaaja voi lähettää vastaukset omasta sähköpostistaan.
+const FALLBACK_EMAIL = "aki.helander@gmail.com";
 
 const form = document.getElementById("form");
 const $ = (id) => document.getElementById(id);
@@ -321,16 +335,56 @@ function collect() {
   if (!$("q5no").checked) delete data.q5_milloin;
   Object.keys(data).forEach((k) => { if (Array.isArray(data[k])) data[k] = data[k].join(", "); });
   data.lahetetty = new Date().toISOString();
-  // Sähköpostin otsikko ja ulkoasu lomakkeen välityspalvelulle.
-  data._subject = "Esitiedot: " + (data.yritys || "");
-  data._template = "table";
+  // Ilmoitusviestin otsikko ja lähettäjän nimi lomakkeen välityspalvelulle.
+  data["_email.subject"] = "Esitiedot: " + (data.yritys || "");
+  data["_email.from"] = "Esitietolomake";
   return data;
+}
+
+const LABELS = {
+  yritys: "Yritys", vastaaja: "Vastaaja",
+  q1_ymparisto: "1. Ympäristö", q2_paakayttaja: "2. Pääkäyttäjä",
+  q3_verkkotunnukset: "3. Verkkotunnukset", q3_paaosoite: "Pääosoite", q3_hallinta: "Verkkotunnuksen asetuksia muokkaa",
+  q4_tilit: "4. Maksulliset tekoälytilit", q4_claude_tilaus: "Claude, tilaus tai summa", q4_chatgpt_tilaus: "ChatGPT, tilaus tai summa",
+  q4_copilot_tilaus: "Copilot, tilaus tai summa", q4_gemini_tilaus: "Gemini, tilaus tai summa", q4_muu: "Muu tekoälytili",
+  q4_muu_tilaus: "Muu, tilaus tai summa", q4b_claude_ostettu: "Claude-tilaus ostettu",
+  q5_kortti: "5. Maksukortti käytettävissä", q5_milloin: "Kortti käytettävissä",
+  q6_ongelma: "6. Mikä vie liikaa aikaa tai ei toimi", q7_jarjestelmat: "7. Muut järjestelmät",
+  q7_nimet: "Järjestelmien nimet", q7_suunnitelmat: "Suunnitellut muutokset"
+};
+
+function asText(data) {
+  return Object.keys(data)
+    .filter((k) => k.charAt(0) !== "_" && k !== "lahetetty")
+    .map((k) => (LABELS[k] || k) + ": " + data[k])
+    .join("\n");
+}
+
+function showFallback(data) {
+  const text = asText(data);
+  $("mailLink").href = "mailto:" + FALLBACK_EMAIL +
+    "?subject=" + encodeURIComponent("Esitiedot: " + (data.yritys || "")) +
+    "&body=" + encodeURIComponent(text);
+  const area = $("copyArea");
+  area.value = text;
+  $("copyBtn").onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      $("copyBtn").textContent = "Kopioitu";
+    } catch (x) {
+      area.hidden = false;
+      area.focus();
+      area.select();
+    }
+  };
+  $("fallback").hidden = false;
 }
 
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
   const err = $("formErr");
   err.hidden = true;
+  $("fallback").hidden = true;
   const bad = validate();
   if (bad) {
     err.textContent = "Tähdellä merkityistä kohdista puuttuu vielä vastaus.";
@@ -355,14 +409,14 @@ form.addEventListener("submit", async (e) => {
       headers: { "Content-Type": "application/json", "Accept": "application/json" },
       body: JSON.stringify(data)
     });
-    const out = await res.json().catch(() => null);
-    if (!res.ok || !out || String(out.success) !== "true") throw new Error(String(res.status));
+    if (!res.ok) throw new Error(String(res.status));
     form.hidden = true;
     $("done").hidden = false;
     window.scrollTo({ top: 0 });
   } catch (x) {
-    err.textContent = "Lähetys ei onnistunut. Yritä hetken päästä uudelleen. Vastauksesi ovat yhä lomakkeessa.";
+    err.textContent = "Lähetys ei onnistunut. Vastauksesi ovat yhä lomakkeessa. Voit yrittää uudelleen tai lähettää ne sähköpostilla alla olevalla painikkeella.";
     err.hidden = false;
+    showFallback(data);
     btn.disabled = false;
     btn.textContent = "Lähetä vastaukset";
   }
